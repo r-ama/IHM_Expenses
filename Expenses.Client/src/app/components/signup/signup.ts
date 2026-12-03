@@ -13,6 +13,7 @@ import { Auth } from '../../services/auth';
 export class Signup {
 
   signupForm: FormGroup;
+  errorMessage: string | null = null;
   
   constructor(
     private fb: FormBuilder, 
@@ -30,6 +31,12 @@ export class Signup {
       )
   }
 
+  hasError(controlName: string, errorName: string): boolean{
+    const control = this.signupForm.get(controlName);
+    return (control?.touched || control?.dirty) && control.hasError(errorName) || false;
+
+  }
+
   passwordMatchValidator(fg: FormGroup){
     return fg.get('password')?.value === fg.get('confirmPassword')?.value
     ? null
@@ -37,6 +44,9 @@ export class Signup {
   }
 
   onSubmit(): void{
+
+    this.errorMessage = null;
+    
     if(this.signupForm.valid){
       const signUp = this.signupForm.value;
       this.authService.register(signUp).subscribe({
@@ -45,6 +55,7 @@ export class Signup {
         },
         error: (error) => {
           console.log('Error - ',error);
+          this.errorMessage = error.error?.message || 'An error occured during signup. Please try again.'
         }
       })
 
